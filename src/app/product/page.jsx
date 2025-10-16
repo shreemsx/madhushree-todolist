@@ -1,54 +1,78 @@
 'use client';
 
-import React, { useState } from "react";
+import React, { useEffect } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { addProduct, updateProduct } from "../redux/Sliceproduct";
 import watchImage from "../assets/watch.png";
 import airpodsImage from "../assets/airpods.png";
 import headphoneImage from "../assets/headphone.png";
 import cameraImage from "../assets/camera.png";
-
 import usbchubImage from "../assets/usb-c-hub.png";
 import graphicsTabletImage from "../assets/graphicstablet.png";
 import monitorImage from "../assets/monitor.png";
 import tabletImage from "../assets/tablet.png";
 import mechanicalImage from "../assets/mechanicalkeyboard.png";
-
+import externalHardDriveImage from "../assets/externelharddrive.png";
 
 function Product() {
-  const [products, setProducts] = useState([
+  const products = useSelector((state) => state.products);
+  const dispatch = useDispatch();
+  
+  // Initial product data
+  const initialProducts = [
     { id: 1, name: "Smart Watch", image: watchImage, count: 0, price: 299 },
     { id: 2, name: "Wireless Earbuds", image: airpodsImage, count: 0, price: 149 },
     { id: 3, name: "Headphones", image: headphoneImage, count: 0, price: 199 },
     { id: 4, name: "Digital Camera", image: cameraImage, count: 0, price: 899 },
     { id: 5, name: "Tablet", image: tabletImage, count: 0, price: 499 },
-    { id: 6, name: "External Hard Drive", image: headphoneImage, count: 0, price: 89 },
+    { id: 6, name: "External Hard Drive", image: externalHardDriveImage, count: 0, price: 89 },
     { id: 7, name: "Mechanical Keyboard", image: mechanicalImage, count: 0, price: 129 },
     { id: 8, name: "Monitor", image: monitorImage, count: 0, price: 299 },
     { id: 9, name: "Graphics Tablet", image: graphicsTabletImage, count: 0, price: 199 },
     { id: 10, name: "USB-C Hub", image: usbchubImage, count: 0, price: 59 }
-  ]);
+  ];
 
-  const [cartCount, setCartCount] = useState(0);
+  // Initialize products in Redux store if empty
+  useEffect(() => {
+    if (products.length === 0) {
+      initialProducts.forEach((product) => {
+        dispatch(addProduct(product));
+      });
+    }
+  }, [dispatch, products.length]);
 
-  const handleAdd = (index) => {
-    setProducts((prev) =>
-      prev.map((p, i) => (i === index ? { ...p, count: p.count + 1 } : p))
-    );
-    setCartCount(cartCount + 1);
-  };
-
-  const handleRemove = (index) => {
-    if (products[index].count > 0) {
-      setProducts((prev) =>
-        prev.map((p, i) => (i === index ? { ...p, count: Math.max(0, p.count - 1) } : p))
-      );
-      setCartCount(cartCount - 1);
+  const handleAdd = (productId) => {
+    const product = products.find(p => p.id === productId);
+    if (product) {
+      dispatch(updateProduct({ 
+        id: productId, 
+        updates: { count: product.count + 1 } 
+      }));
     }
   };
 
+  const handleRemove = (productId) => {
+    const product = products.find(p => p.id === productId);
+    if (product && product.count > 0) {
+      dispatch(updateProduct({ 
+        id: productId, 
+        updates: { count: product.count - 1 } 
+      }));
+    }
+  };
+
+  // Calculate total items in cart
+  const cartCount = products.reduce((total, product) => total + product.count, 0);
+
   const handleRemoveAll = () => {
-    const totalItems = products.reduce((total, product) => total + product.count, 0);
-    setProducts((prev) => prev.map((p) => ({ ...p, count: 0 })));
-    setCartCount(0);
+    products.forEach((product) => {
+      if (product.count > 0) {
+        dispatch(updateProduct({ 
+          id: product.id, 
+          updates: { count: 0 } 
+        }));
+      }
+    });
   };
 
   return (
@@ -123,7 +147,7 @@ function Product() {
           marginTop: "20px",
           padding: "20px"
         }}>
-          {products.map((product, index) => (
+          {products.map((product) => (
             <div
               key={product.id}
               style={{
@@ -155,7 +179,7 @@ function Product() {
               <p>Count: {product.count}</p>
               <div>
                 <button
-                  onClick={() => handleAdd(index)}
+                  onClick={() => handleAdd(product.id)}
                   style={{
                     marginRight: "5px",
                     padding: "8px 12px",
@@ -170,7 +194,7 @@ function Product() {
                   Add
                 </button>
                 <button
-                  onClick={() => handleRemove(index)}
+                  onClick={() => handleRemove(product.id)}
                   style={{
                     padding: "8px 12px",
                     cursor: product.count === 0 ? "not-allowed" : "pointer",

@@ -22,6 +22,12 @@ function Todolist() {
     dispatch(removeTask(id));
   };
 
+  const handleKeyPress = (e) => {
+    if (e.key === 'Enter') {
+      handleAdd();
+    }
+  };
+
   return (
     <div
       style={{
@@ -37,14 +43,15 @@ function Todolist() {
     >
       <h2 style={{ color: "#007bff", marginBottom: "20px" }}>📝 To-Do List</h2>
 
-      <div style={{ marginBottom: "20px" }}>
+      <div style={{ marginBottom: "20px", display: "flex", gap: "10px" }}>
         <input
           type="text"
           value={input}
           placeholder="Enter a new task..."
           onChange={(e) => setInput(e.target.value)}
+          onKeyPress={handleKeyPress}
           style={{
-            width: "70%",
+            flex: 1,
             padding: "10px",
             borderRadius: "8px",
             border: "1px solid #ccc",
@@ -54,7 +61,6 @@ function Todolist() {
         <button
           onClick={handleAdd}
           style={{
-            marginLeft: "10px",
             padding: "10px 16px",
             border: "none",
             borderRadius: "8px",
@@ -83,7 +89,7 @@ function Todolist() {
             textAlign: "left",
           }}
         >
-          {tasks.map((task, index) => (
+          {tasks.map((task) => (
             <li
               key={task.id}
               style={{
